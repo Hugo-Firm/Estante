@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estante – Cadastrar livro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #120a0b;
+      --surface: #1b1011;
+      --raised: #271618;
+      --border: #3b2527;
+      --text: #eadcdc;
+      --muted: #a08b8c;
+      --red: #e0222d;
+      --red-hover: #ff3844;
+      --red-deep: #5c1a20;
+      --ok: #6fbf8b;
+      --radius: 10px;
+      --font-title: "Newsreader", Georgia, serif;
+      --font-body: "Figtree", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    html { scroll-padding-top: 5rem; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible { outline: 2px solid var(--red-hover); outline-offset: 3px; }
+
+    /* Cabeçalho */
+    .topo {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(18, 10, 11, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topo__inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: .9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .marca { font-family: var(--font-title); font-size: 1.6rem; font-weight: 600; }
+    .marca span { color: var(--red); }
+    .menu { display: flex; gap: .35rem; }
+    .menu a {
+      padding: .45rem .9rem;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: color .15s, background .15s;
+    }
+    .menu a:hover { color: var(--text); background: var(--raised); }
+    .menu a[aria-current="page"] { color: var(--text); background: var(--red-deep); }
+
+    /* Estrutura */
+    main { max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    .cabecalho-pagina { margin-bottom: 2rem; }
+    .cabecalho-pagina h1 { font-family: var(--font-title); font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.1; }
+    .cabecalho-pagina p { color: var(--muted); margin-top: .5rem; max-width: 55ch; }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .75rem 1.4rem;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--red);
+      color: #fff;
+      font: 600 1rem var(--font-body);
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn:hover { background: var(--red-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { background: var(--red-deep); color: var(--muted); cursor: wait; }
+    .btn--sec { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn--sec:hover { background: var(--raised); }
+
+    /* Busca */
+    .busca { display: flex; gap: .75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .busca input { flex: 1 1 260px; }
+
+    /* Campos */
+    input, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font: 1rem var(--font-body);
+      padding: .75rem .9rem;
+      transition: border-color .15s, background .15s;
+    }
+    input::placeholder, textarea::placeholder { color: #6e5a5b; }
+    input:focus, textarea:focus { outline: none; border-color: var(--red); background: var(--raised); }
+    textarea { resize: vertical; min-height: 120px; }
+    input[type="file"] { padding: .55rem; color: var(--muted); }
+    input[type="file"]::file-selector-button {
+      margin-right: .8rem;
+      padding: .4rem .8rem;
+      border: 0;
+      border-radius: 6px;
+      background: var(--red-deep);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+    input[type="date"] { color-scheme: dark; }
+
+    /* Grade de livros */
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1.5rem;
+    }
+    .livro {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .livro__capa {
+      aspect-ratio: 2 / 3;
+      background: var(--raised);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .livro__capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .livro__capa .inicial { font-family: var(--font-title); font-size: 4.5rem; color: var(--red-deep); }
+    .livro__corpo { padding: 1rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+    .livro__titulo { font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+    .livro__autor { color: var(--muted); font-size: .95rem; }
+    .livro__tag {
+      align-self: flex-start;
+      margin-top: .3rem;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+      background: var(--red-deep);
+      font-size: .8rem;
+    }
+    .livro__desc {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .4rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .livro__meta { margin-top: auto; padding-top: .75rem; color: #7d6869; font-size: .85rem; }
+
+    /* Formulário */
+    .form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+    }
+    .campo { display: flex; flex-direction: column; gap: .4rem; }
+    .campo--cheio { grid-column: 1 / -1; }
+    .campo label { font-weight: 500; }
+    .campo small { color: var(--muted); }
+    .previa {
+      width: 120px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .previa.visivel { display: block; }
+    .acoes { grid-column: 1 / -1; display: flex; gap: .75rem; flex-wrap: wrap; }
+
+    /* Mensagens */
+    .aviso {
+      grid-column: 1 / -1;
+      padding: .8rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--raised);
+      display: none;
+    }
+    .aviso.visivel { display: block; }
+    .aviso.erro { border-color: var(--red); color: #ffb3b8; }
+    .aviso.sucesso { border-color: var(--ok); color: var(--ok); }
+    .vazio { text-align: center; color: var(--muted); padding: 4rem 1rem; }
+    .vazio .btn { margin-top: 1.25rem; }
+
+    @media (max-width: 640px) {
+      .form { grid-template-columns: 1fr; padding: 1.25rem; }
+      .topo__inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__inner">
+      <a class="marca" href="index.html">Estan<span>te</span></a>
+      <nav class="menu">
+        <a href="index.html">Livros</a>
+        <a href="cadastrar.html" aria-current="page">Cadastrar livro</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="cabecalho-pagina">
+      <h1>Cadastrar livro</h1>
+      <p>Preencha os dados abaixo. Nome e autor são obrigatórios.</p>
+    </div>
+
+    <form class="form" id="form" novalidate>
+      <div class="campo">
+        <label for="nome">Nome do livro</label>
+        <input type="text" id="nome" name="nome" maxlength="150" required>
+      </div>
+
+      <div class="campo">
+        <label for="autor">Autor</label>
+        <input type="text" id="autor" name="autor" maxlength="150" required>
+      </div>
+
+      <div class="campo">
+        <label for="categoria">Categoria</label>
+        <input type="text" id="categoria" name="categoria" maxlength="100" placeholder="Ex.: Ficção científica">
+      </div>
+
+      <div class="campo">
+        <label for="editora">Editora</label>
+        <input type="text" id="editora" name="editora" maxlength="150">
+      </div>
+
+      <div class="campo">
+        <label for="data_publicacao">Data de publicação</label>
+        <input type="date" id="data_publicacao" name="data_publicacao">
+      </div>
+
+      <div class="campo">
+        <label for="imagem_url">Link da capa</label>
+        <input type="url" id="imagem_url" name="imagem_url" placeholder="https://...">
+      </div>
+
+      <div class="campo campo--cheio">
+        <label for="imagem_arquivo">Ou envie uma imagem da capa</label>
+        <input type="file" id="imagem_arquivo" accept="image/*">
+        <small>Se você enviar um arquivo, ele é usado no lugar do link.</small>
+        <img class="previa" id="previa" alt="Prévia da capa">
+      </div>
+
+      <div class="campo campo--cheio">
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" name="descricao"></textarea>
+      </div>
+
+      <div class="aviso" id="aviso" role="status"></div>
+
+      <div class="acoes">
+        <button class="btn" type="submit" id="salvar">Salvar livro</button>
+        <a class="btn btn--sec" href="index.html">Ver livros</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    // Endereço da sua API. Ajuste se a rota ou a porta forem diferentes.
+    const API_URL = 'http://localhost:3000/api/livros';
+
+    const form = document.getElementById('form');
+    const aviso = document.getElementById('aviso');
+    const salvar = document.getElementById('salvar');
+    const previa = document.getElementById('previa');
+    const campoUrl = document.getElementById('imagem_url');
+    const campoArquivo = document.getElementById('imagem_arquivo');
+    let imagemArquivo = '';
+
+    function mostrarAviso(texto, tipo) {
+      aviso.textContent = texto;
+      aviso.className = `aviso ${tipo} visivel`;
+    }
+
+    function mostrarPrevia(src) {
+      if (src) {
+        previa.src = src;
+        previa.classList.add('visivel');
+      } else {
+        previa.removeAttribute('src');
+        previa.classList.remove('visivel');
+      }
+    }
+
+    campoArquivo.addEventListener('change', () => {
+      const arquivo = campoArquivo.files[0];
+      if (!arquivo) { imagemArquivo = ''; mostrarPrevia(campoUrl.value.trim()); return; }
+
+      const leitor = new FileReader();
+      leitor.onload = () => {
+        imagemArquivo = leitor.result; // data URL (base64)
+        mostrarPrevia(imagemArquivo);
+      };
+      leitor.readAsDataURL(arquivo);
+    });
+
+    campoUrl.addEventListener('input', () => {
+      if (!imagemArquivo) mostrarPrevia(campoUrl.value.trim());
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      aviso.className = 'aviso';
+
+      const dados = {
+        nome: form.nome.value.trim(),
+        autor: form.autor.value.trim(),
+        categoria: form.categoria.value.trim() || null,
+        editora: form.editora.value.trim() || null,
+        data_publicacao: form.data_publicacao.value || null,
+        descricao: form.descricao.value.trim() || null,
+        imagem: imagemArquivo || campoUrl.value.trim() || null
+      };
+
+      if (!dados.nome || !dados.autor) {
+        mostrarAviso('Informe o nome do livro e o autor.', 'erro');
+        return;
+      }
+
+      salvar.disabled = true;
+      salvar.textContent = 'Salvando...';
+
+      try {
+        const resposta = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dados)
+        });
+        const resultado = await resposta.json().catch(() => ({}));
+
+        if (!resposta.ok) {
+          throw new Error(resultado.erro || resultado.mensagem || `Status ${resposta.status}`);
+        }
+
+        mostrarAviso('Livro cadastrado com sucesso.', 'sucesso');
+        form.reset();
+        imagemArquivo = '';
+        mostrarPrevia('');
+      } catch (erro) {
+        mostrarAviso(`Não foi possível salvar o livro. ${erro.message}`, 'erro');
+      } finally {
+        salvar.disabled = false;
+        salvar.textContent = 'Salvar livro';
+      }
+    });
+  </script>
+</body>
+</html>
